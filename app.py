@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import logging
+import threading
+
 from flask import Flask, jsonify, render_template, request
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -16,6 +19,27 @@ from api.student_routes import student_bp
 from config.settings import Config
 
 csrf = CSRFProtect()
+logger = logging.getLogger(__name__)
+_db_init_lock = threading.Lock()
+_db_initialized = False
+
+
+def _ensure_db_initialized() -> None:
+    global _db_initialized
+    if _db_initialized or not Config.AUTO_INIT_DB:
+        return
+    with _db_init_lock:
+        if _db_initialized:
+            return
+        try:
+            from database.init_db import init_schema, seed_reference_data
+
+            init_schema()
+            if Config.SEED_DEMO_DATA:
+                seed_reference_data()
+            _db_initialized = True
+        except Exception as exc:
+            logger.warning("Deferred DB initialization failed: %s", exc)
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -36,11 +60,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     csrf.init_app(app)
 
     if Config.AUTO_INIT_DB and not app.config.get("TESTING"):
-        from database.init_db import init_schema, seed_reference_data
-
-        init_schema()
-        if Config.SEED_DEMO_DATA:
-            seed_reference_data()
+        _ensure_db_initialized()
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
@@ -49,6 +69,16 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.register_blueprint(face_bp)
     app.register_blueprint(analytics_bp)
     app.register_blueprint(report_bp)
+
+    @app.before_request
+    def ensure_db_before_request() -> None:
+        if (
+            Config.AUTO_INIT_DB
+            and not _db_initialized
+            and not app.config.get("TESTING")
+            and request.path != "/api/health"
+        ):
+            _ensure_db_initialized()
 
     @app.after_request
     def add_no_cache_for_html(response):
