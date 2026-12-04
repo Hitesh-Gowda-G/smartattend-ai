@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: smartattend-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: AUTO_INIT_DB
+        value: "true"
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: BIOMETRIC_ENCRYPTION_KEY
+        sync: false
+      - key: MYSQL_URL
+        sync: false

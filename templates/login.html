@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Sign In | SmartAttend AI{% endblock %}
+
+{% block body %}
+<div class="login-wrapper">
+  <div class="login-card row g-0">
+    <!-- Left Brand Panel -->
+    <div class="col-lg-5 login-brand-panel d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="brand-icon"><i class="bi bi-person-bounding-box"></i></div>
+          <div>
+            <h4 class="mb-0 fw-bold">SmartAttend AI</h4>
+            <small class="text-white-50">Intelligent Attendance Platform</small>
+          </div>
+        </div>
+        <h2 class="fw-bold mb-3">Biometric Attendance, Engineered for Integrity.</h2>
+        <p class="text-white-50 mb-4">
+          Real-time multi-face recognition powered by InsightFace embeddings, independent anti-spoofing liveness checks, and role-based analytics.
+        </p>
+
+        <div class="d-grid gap-2">
+          <div class="login-feature-pill">
+            <i class="bi bi-shield-check text-info me-2"></i>
+            Encrypted biometric vectors &amp; zero raw sample retention
+          </div>
+          <div class="login-feature-pill">
+            <i class="bi bi-eye text-info me-2"></i>
+            Separate texture, glare &amp; temporal liveness verification
+          </div>
+          <div class="login-feature-pill">
+            <i class="bi bi-file-earmark-bar-graph text-info me-2"></i>
+            Instant Excel &amp; PDF reporting with full audit trail
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 mt-4 border-top border-white border-opacity-10 small text-white-50">
+        SmartAttend AI &copy; 2026 &bull; Role-Based Portal
+      </div>
+    </div>
+
+    <!-- Right Login Form -->
+    <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-center">
+      <div class="mb-4">
+        <span class="badge bg-primary-subtle text-primary mb-2 px-3 py-2 rounded-pill fw-semibold">
+          Secure Portal Login
+        </span>
+        <h3 class="fw-bold mb-1">Welcome back</h3>
+        <p class="text-muted mb-0">Sign in with your Admin, Faculty, or Student credentials.</p>
+      </div>
+
+      <div id="loginError" class="alert alert-danger d-none py-2 small" role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="mb-3">
+          <label for="identifier" class="form-label fw-semibold small">Username / USN / Email</label>
+          <div class="input-group input-group-lg">
+            <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+            <input type="text" class="form-control fs-6" id="identifier" placeholder="e.g. admin, faculty1, or 1SI23CS001" required autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="password" class="form-label fw-semibold small">Password</label>
+          <div class="input-group input-group-lg">
+            <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+            <input type="password" class="form-control fs-6" id="password" placeholder="Enter your password" required autocomplete="current-password" />
+            <button class="btn btn-outline-secondary" type="button" id="togglePwdBtn" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-navy btn-lg w-100 fw-semibold" id="loginSubmitBtn">
+          <span class="spinner-border spinner-border-sm d-none me-2" id="loginSpinner"></span>
+          Sign In to Dashboard
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-top">
+        <div class="small text-muted fw-semibold mb-2">Seeded Demo Accounts (Quick Fill):</div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm btn-outline-primary quick-fill" data-user="admin" data-pass="Admin@123">
+            Admin (admin)
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-primary quick-fill" data-user="faculty1" data-pass="Faculty@123">
+            Faculty (faculty1)
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-primary quick-fill" data-user="1SI23CS001" data-pass="Student@123">
+            Student (1SI23CS001)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('loginForm');
+  const errBox = document.getElementById('loginError');
+  const spinner = document.getElementById('loginSpinner');
+  const submitBtn = document.getElementById('loginSubmitBtn');
+  const pwdInput = document.getElementById('password');
+  const toggleBtn = document.getElementById('togglePwdBtn');
+
+  toggleBtn.addEventListener('click', () => {
+    const isPwd = pwdInput.type === 'password';
+    pwdInput.type = isPwd ? 'text' : 'password';
+    toggleBtn.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+  });
+
+  document.querySelectorAll('.quick-fill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.getElementById('identifier').value = btn.dataset.user;
+      pwdInput.value = btn.dataset.pass;
+    });
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errBox.classList.add('d-none');
+    spinner.classList.remove('d-none');
+    submitBtn.disabled = true;
+
+    try {
+      const res = await SmartAttend.apiFetch('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          identifier: document.getElementById('identifier').value.trim(),
+          password: pwdInput.value,
+        }),
+      });
+      window.location.href = res.redirect_url;
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.classList.remove('d-none');
+    } finally {
+      spinner.classList.add('d-none');
+      submitBtn.disabled = false;
+    }
+  });
+});
+</script>
+{% endblock %}

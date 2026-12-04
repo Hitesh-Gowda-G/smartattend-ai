@@ -1,0 +1,10 @@
+.venv/
+.env
+.git/
+.pytest_cache/
+__pycache__/
+*.pyc
+instance/
+models/
+static/uploads/profiles/*
+!static/uploads/profiles/.gitkeep

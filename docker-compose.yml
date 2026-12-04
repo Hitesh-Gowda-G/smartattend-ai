@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: smartattend_ai
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-SmartAttendRoot@2026}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_ENV: production
+      FLASK_DEBUG: "false"
+      SESSION_COOKIE_SECURE: "false"
+      AUTO_INIT_DB: "true"
+      SEED_DEMO_DATA: "true"
+      SECRET_KEY: ${SECRET_KEY:-replace-with-strong-random-secret-key}
+      BIOMETRIC_ENCRYPTION_KEY: ${BIOMETRIC_ENCRYPTION_KEY:-}
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-SmartAttendRoot@2026}
+      MYSQL_DATABASE: smartattend_ai
+    volumes:
+      - profile_uploads:/app/static/uploads/profiles
+      - instance_keys:/app/instance
+
+volumes:
+  mysql_data:
+  profile_uploads:
+  instance_keys:

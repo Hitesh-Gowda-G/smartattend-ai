@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+{% block title %}Faculty Dashboard | SmartAttend AI{% endblock %}
+
+{% block body %}
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="app-shell">
+  <aside class="app-sidebar" id="appSidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="bi bi-person-bounding-box"></i></div>
+      <div>
+        <div class="fw-bold text-white lh-1">SmartAttend AI</div>
+        <small class="text-white-50">Faculty Portal</small>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Workspace</div>
+      <button class="sidebar-link active" data-section="overview"><i class="bi bi-grid-1x2"></i> Subjects &amp; Classes</button>
+      <button class="sidebar-link" data-section="students"><i class="bi bi-people"></i> Subject Students</button>
+      <button class="sidebar-link" data-section="live"><i class="bi bi-camera-video"></i> Live Face Recognition</button>
+      <button class="sidebar-link" data-section="history"><i class="bi bi-clipboard2-data"></i> Attendance &amp; Corrections</button>
+      <button class="sidebar-link" data-section="analytics"><i class="bi bi-graph-up"></i> Class Analytics</button>
+    </nav>
+
+    <div class="p-3 border-top border-white border-opacity-10">
+      <button class="btn btn-outline-light btn-sm w-100" onclick="SmartAttend.logout()">
+        <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-outline-secondary btn-sm d-lg-none" id="sidebarToggleBtn">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <div>
+          <h5 class="mb-0 fw-bold" id="facPageTitle">Assigned Subjects &amp; Classes</h5>
+          <small class="text-muted">Manage live attendance sessions, face recognition, and roster corrections</small>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">
+          <i class="bi bi-person-workspace me-1"></i> {{ session['user']['full_name'] }}
+        </span>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <!-- 1. OVERVIEW -->
+      <section class="fac-section" id="sec-overview">
+        <div class="row g-3 mb-4">
+          <div class="col-lg-7">
+            <div class="sa-card p-3 p-md-4 h-100">
+              <h6 class="fw-bold mb-3"><i class="bi bi-book text-primary me-2"></i>Assigned Subjects</h6>
+              <div class="row g-3" id="facSubjectsGrid"></div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="sa-card p-3 p-md-4 h-100">
+              <h6 class="fw-bold mb-3"><i class="bi bi-diagram-3 text-primary me-2"></i>Assigned Classes</h6>
+              <ul class="list-group list-group-flush" id="facClassesList"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="sa-card p-3 p-md-4">
+          <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Recent Sessions</h6>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Session Code</th>
+                  <th>Subject</th>
+                  <th>Class</th>
+                  <th>Date</th>
+                  <th>Present / Absent</th>
+                  <th>Status</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody id="facSessionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SUBJECT STUDENTS LIST -->
+      <section class="fac-section d-none" id="sec-students">
+        <div class="sa-card p-3 p-md-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h6 class="fw-bold mb-0"><i class="bi bi-people text-primary me-2"></i>Students by Assigned Subject</h6>
+              <small class="text-muted">View enrolled students, face enrollment readiness, and subject attendance %</small>
+            </div>
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill" id="facStudentsCountBadge">0 Students</span>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-md-5">
+              <select class="form-select form-select-sm" id="facStuSubjectFilter">
+                <option value="">All My Subjects</option>
+              </select>
+            </div>
+            <div class="col-md-5">
+              <input type="text" class="form-control form-control-sm" id="facStuSearchInput" placeholder="Search by USN, name, or email..." />
+            </div>
+            <div class="col-md-2">
+              <button class="btn btn-navy btn-sm w-100" onclick="FacultyApp.loadSubjectStudents()">
+                <i class="bi bi-search me-1"></i> Filter
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>USN</th>
+                  <th>Subject</th>
+                  <th>Dept / Sem / Sec</th>
+                  <th>Phone</th>
+                  <th>Face Biometrics</th>
+                  <th>Subject Attendance</th>
+                </tr>
+              </thead>
+              <tbody id="facStudentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. LIVE FACE RECOGNITION -->
+      <section class="fac-section d-none" id="sec-live">
+        <!-- Session Controls -->
+        <div class="sa-card p-3 mb-3">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Subject for Session</label>
+              <select class="form-select form-select-sm" id="liveSubjectSelect"></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Session Notes</label>
+              <input type="text" class="form-control form-control-sm" id="liveSessionNotes" placeholder="e.g. Unit 3 Lecture" />
+            </div>
+            <div class="col-md-5 d-flex flex-wrap gap-2">
+              <button class="btn btn-navy btn-sm" id="startSessionBtn">
+                <i class="bi bi-play-circle me-1"></i> Start Session
+              </button>
+              <button class="btn btn-danger btn-sm" id="stopSessionBtn" disabled>
+                <i class="bi bi-stop-circle me-1"></i> Stop Session
+              </button>
+              <button class="btn btn-primary btn-sm" id="activateCamBtn" disabled>
+                <i class="bi bi-camera-video me-1"></i> Activate Camera
+              </button>
+              <button class="btn btn-outline-secondary btn-sm" id="deactivateCamBtn" disabled>
+                <i class="bi bi-camera-video-off me-1"></i> Pause Camera
+              </button>
+            </div>
+          </div>
+          <div class="mt-2 small" id="activeSessionBanner"></div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-2">
+            <div class="sa-card p-2 text-center">
+              <div class="small text-muted">In Frame</div>
+              <div class="fs-5 fw-bold text-primary" id="statInFrame">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="sa-card p-2 text-center">
+              <div class="small text-muted">Live Verified</div>
+              <div class="fs-5 fw-bold text-success" id="statLiveVerified">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="sa-card p-2 text-center">
+              <div class="small text-muted">Marked Present</div>
+              <div class="fs-5 fw-bold text-success" id="statMarkedCount">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="sa-card p-2 text-center">
+              <div class="small text-muted">Unknown</div>
+              <div class="fs-5 fw-bold text-warning" id="statUnknownCount">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="sa-card p-2 text-center">
+              <div class="small text-muted">Spoof Blocked</div>
+              <div class="fs-5 fw-bold text-danger" id="statSpoofCount">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="sa-card p-2 text-center">
+              <div class="small text-muted">Inference</div>
+              <div class="fs-5 fw-bold" id="statLatency">-- ms</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <!-- Camera Feed + Bounding Box Overlay -->
+          <div class="col-lg-7">
+            <div class="sa-card p-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0">Live Multi-Face Recognition Feed</h6>
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn btn-outline-secondary btn-sm py-0" id="toggleSoundBtn" title="Toggle audio chime">
+                    <i class="bi bi-volume-up"></i> Sound On
+                  </button>
+                  <span class="badge text-bg-light border" id="livenessGateBadge">
+                    <i class="bi bi-shield-check text-primary me-1"></i> Anti-Spoof Gate Ready
+                  </span>
+                </div>
+              </div>
+              <div class="camera-stage mb-2">
+                <video id="liveVideo" autoplay playsinline muted></video>
+                <canvas id="liveOverlay"></canvas>
+                <div id="liveCamPlaceholder" class="text-white-50 text-center p-4">
+                  <i class="bi bi-camera-video fs-1 d-block mb-2"></i>
+                  Start an attendance session, then click <strong>Activate Camera</strong>.
+                </div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center small text-muted">
+                <span>Similarity scores measure embedding closeness against threshold — not calibrated probabilities.</span>
+                <span id="liveLastScanTime">--:--:--</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recognized Student Cards -->
+          <div class="col-lg-5">
+            <div class="sa-card p-3 h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0">Recognized &amp; Security Events</h6>
+                <button class="btn btn-outline-secondary btn-sm py-0" id="clearFeedBtn">Clear</button>
+              </div>
+              <div id="recognizedCardsContainer" class="d-grid gap-2 overflow-auto" style="max-height: 410px;">
+                <div class="text-muted small py-4 text-center">Waiting for live camera detections...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Present / Absent Roster -->
+        <div class="sa-card p-3 mt-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Live Session Roster (Present &amp; Absent)</h6>
+            <button class="btn btn-sm btn-outline-primary" id="refreshRosterBtn">
+              <i class="bi bi-arrow-clockwise"></i> Refresh Roster
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>USN</th>
+                  <th>Face Enrolled</th>
+                  <th>Status</th>
+                  <th>Method</th>
+                  <th>Similarity</th>
+                  <th>Time</th>
+                  <th class="text-end">Manual Correct</th>
+                </tr>
+              </thead>
+              <tbody id="liveRosterBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ATTENDANCE HISTORY & CORRECTIONS -->
+      <section class="fac-section d-none" id="sec-history">
+        <div class="sa-card p-3 p-md-4 mb-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h6 class="fw-bold mb-0">Attendance History</h6>
+            <div class="d-flex gap-2">
+              <button class="btn btn-success btn-sm" onclick="FacultyApp.downloadReport('excel')">
+                <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="FacultyApp.downloadReport('pdf')">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+              </button>
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-3"><input type="text" class="form-control form-control-sm" id="facHistSearch" placeholder="Search USN or name..." /></div>
+            <div class="col-md-3"><select class="form-select form-select-sm" id="facHistSubject"><option value="">All My Subjects</option></select></div>
+            <div class="col-md-2">
+              <select class="form-select form-select-sm" id="facHistStatus">
+                <option value="">All Status</option>
+                <option value="PRESENT">PRESENT</option>
+                <option value="LATE">LATE</option>
+                <option value="ABSENT">ABSENT</option>
+              </select>
+            </div>
+            <div class="col-md-2"><input type="date" class="form-control form-control-sm" id="facHistDate" /></div>
+            <div class="col-md-2"><button class="btn btn-navy btn-sm w-100" onclick="FacultyApp.loadHistory()">Filter</button></div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>USN</th>
+                  <th>Student</th>
+                  <th>Subject</th>
+                  <th>Date / Time</th>
+                  <th>Status</th>
+                  <th>Method</th>
+                  <th>Reason</th>
+                  <th class="text-end">Correct</th>
+                </tr>
+              </thead>
+              <tbody id="facHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sa-card p-3 p-md-4">
+          <h6 class="fw-bold mb-3">My Attendance Correction Audit Log</h6>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr><th>Time</th><th>Target Record</th><th>Old</th><th>New</th><th>Reason</th></tr></thead>
+              <tbody id="facCorrectionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ANALYTICS -->
+      <section class="fac-section d-none" id="sec-analytics">
+        <div class="row g-3">
+          <div class="col-lg-8">
+            <div class="sa-card p-3"><h6 class="fw-bold mb-3">Daily Attendance Trend</h6><canvas id="facChartDaily" height="120"></canvas></div>
+          </div>
+          <div class="col-lg-4">
+            <div class="sa-card p-3"><h6 class="fw-bold mb-3">Present vs Absent</h6><canvas id="facChartPie" height="200"></canvas></div>
+          </div>
+          <div class="col-12">
+            <div class="sa-card p-3"><h6 class="fw-bold mb-3">Subject-wise Attendance (%)</h6><canvas id="facChartSubject" height="90"></canvas></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Faculty Manual Correction Modal -->
+<div class="modal fade" id="facCorrectModal" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <form class="modal-content" id="facCorrectForm">
+      <div class="modal-header"><h6 class="modal-title fw-bold">Manual Attendance Correction</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="facCorrSessionId" />
+        <input type="hidden" id="facCorrStudentId" />
+        <div class="mb-2 small text-muted" id="facCorrInfo"></div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">New Status</label>
+          <select class="form-select form-select-sm" id="facCorrStatus">
+            <option value="PRESENT">PRESENT</option>
+            <option value="LATE">LATE</option>
+            <option value="ABSENT">ABSENT</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label small fw-semibold">Correction Reason *</label>
+          <textarea class="form-control form-control-sm" id="facCorrReason" rows="2" required placeholder="Explain manual change..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="submit" class="btn btn-navy btn-sm w-100">Save Correction</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/faculty.js') }}"></script>
+{% endblock %}

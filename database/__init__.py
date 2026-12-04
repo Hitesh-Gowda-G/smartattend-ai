@@ -1,0 +1,1 @@
+"""SmartAttend AI database package."""
