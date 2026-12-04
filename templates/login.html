@@ -57,7 +57,7 @@
           <label for="identifier" class="form-label fw-semibold small">Username / USN / Email</label>
           <div class="input-group input-group-lg">
             <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
-            <input type="text" class="form-control fs-6" id="identifier" placeholder="e.g. admin, faculty1, or 1SI23CS001" required autocomplete="username" />
+            <input type="text" class="form-control fs-6" id="identifier" placeholder="Enter your username, USN, or email" required autocomplete="username" />
           </div>
         </div>
 
@@ -77,21 +77,6 @@
           Sign In to Dashboard
         </button>
       </form>
-
-      <div class="mt-4 pt-3 border-top">
-        <div class="small text-muted fw-semibold mb-2">Seeded Demo Accounts (Quick Fill):</div>
-        <div class="d-flex flex-wrap gap-2">
-          <button type="button" class="btn btn-sm btn-outline-primary quick-fill" data-user="admin" data-pass="Admin@123">
-            Admin (admin)
-          </button>
-          <button type="button" class="btn btn-sm btn-outline-primary quick-fill" data-user="faculty1" data-pass="Faculty@123">
-            Faculty (faculty1)
-          </button>
-          <button type="button" class="btn btn-sm btn-outline-primary quick-fill" data-user="1SI23CS001" data-pass="Student@123">
-            Student (1SI23CS001)
-          </button>
-        </div>
-      </div>
     </div>
   </div>
 </div>
@@ -111,13 +96,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const isPwd = pwdInput.type === 'password';
     pwdInput.type = isPwd ? 'text' : 'password';
     toggleBtn.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
-  });
-
-  document.querySelectorAll('.quick-fill').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.getElementById('identifier').value = btn.dataset.user;
-      pwdInput.value = btn.dataset.pass;
-    });
   });
 
   form.addEventListener('submit', async (e) => {
