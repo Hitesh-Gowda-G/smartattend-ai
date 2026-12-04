@@ -88,13 +88,48 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.get("/api/health")
     def health_check() -> object:
-        return jsonify({"status": "ok", "service": "SmartAttend AI"})
+        db_status = "unknown"
+        db_hint = None
+        users_count = None
+        if app.config.get("TESTING"):
+            db_status = "skipped_in_testing"
+        else:
+            try:
+                from database.db import execute_query
+
+                row = execute_query("SELECT COUNT(*) AS cnt FROM users", fetch_one=True)
+                users_count = int(row["cnt"]) if row else 0
+                db_status = "ready" if users_count > 0 else "empty_users_table"
+            except Exception as exc:
+                db_status = "error"
+                msg = str(exc)
+                if "1146" in msg or "doesn't exist" in msg:
+                    db_hint = "Database tables not initialized. Set AUTO_INIT_DB=true and SEED_DEMO_DATA=true."
+                elif "2003" in msg or "Can't connect" in msg or "127.0.0.1" in msg:
+                    db_hint = "Cannot connect to MySQL. Add a MySQL service and set MYSQL_URL in Railway Variables."
+                elif "1045" in msg or "Access denied" in msg:
+                    db_hint = "MySQL authentication failed. Verify MYSQL_URL / MYSQL_PASSWORD."
+                else:
+                    db_hint = f"Database error ({type(exc).__name__}). Check Railway Deploy Logs."
+        payload = {"status": "ok", "service": "SmartAttend AI", "database": db_status}
+        if users_count is not None:
+            payload["users_count"] = users_count
+        if db_hint:
+            payload["hint"] = db_hint
+        return jsonify(payload)
 
     @app.errorhandler(CSRFError)
     def handle_csrf_error(exc: CSRFError) -> object:
         if request.path.startswith("/api/"):
             return jsonify({"error": f"CSRF validation failed: {exc.description}"}), 400
         return render_template("login.html"), 400
+
+    @app.errorhandler(500)
+    def handle_internal_error(exc: Exception) -> object:
+        logger.exception("Unhandled 500 error on %s", request.path)
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "Server database or internal error. Check /api/health or Railway Deploy Logs."}), 500
+        return "500 Internal Server Error", 500
 
     @app.errorhandler(403)
     def handle_forbidden(exc: Exception) -> object:
@@ -107,6 +142,17 @@ def create_app(test_config: dict | None = None) -> Flask:
         if request.path.startswith("/api/"):
             return jsonify({"error": "Resource not found"}), 404
         return "404 Not Found", 404
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_exception(exc: Exception) -> object:
+        from werkzeug.exceptions import HTTPException
+
+        if isinstance(exc, HTTPException):
+            return exc
+        logger.exception("Unhandled exception on %s", request.path)
+        if request.path.startswith("/api/"):
+            return jsonify({"error": "Internal server error. Check /api/health for database status."}), 500
+        return "500 Internal Server Error", 500
 
     return app
 
