@@ -34,7 +34,7 @@ def _build_summary_stats(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 def generate_excel_report(
     records: list[dict[str, Any]],
-    title: str = "SmartAttend AI Attendance Report",
+    title: str = "FaceAttend Attendance Report",
     filters_summary: str = "All Records",
 ) -> io.BytesIO:
     """Generate a styled multi-sheet Excel workbook in memory."""
@@ -132,7 +132,7 @@ def generate_excel_report(
 
 def generate_pdf_report(
     records: list[dict[str, Any]],
-    title: str = "SmartAttend AI Attendance Report",
+    title: str = "FaceAttend Attendance Report",
     filters_summary: str = "All Records",
 ) -> io.BytesIO:
     """Generate a formatted landscape PDF attendance report using ReportLab."""

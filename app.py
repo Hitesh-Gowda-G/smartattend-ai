@@ -111,7 +111,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                     db_hint = "MySQL authentication failed. Verify MYSQL_URL / MYSQL_PASSWORD."
                 else:
                     db_hint = f"Database error ({type(exc).__name__}). Check Railway Deploy Logs."
-        payload = {"status": "ok", "service": "SmartAttend AI", "database": db_status}
+        payload = {"status": "ok", "service": "FaceAttend", "database": db_status}
         if users_count is not None:
             payload["users_count"] = users_count
         if db_hint:

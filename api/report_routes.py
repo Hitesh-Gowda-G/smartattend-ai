@@ -57,7 +57,7 @@ def export_excel() -> object:
     records = get_attendance_records(filters, limit=5000)
     buf = generate_excel_report(
         records,
-        title="SmartAttend AI - Attendance Report",
+        title="FaceAttend - Attendance Report",
         filters_summary=scope_desc,
     )
     log_audit(
@@ -65,7 +65,7 @@ def export_excel() -> object:
         target_table="attendance",
         new_value={"rows": len(records), "scope": scope_desc},
     )
-    filename = f"smartattend_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
+    filename = f"faceattend_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
     return send_file(
         buf,
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -82,7 +82,7 @@ def export_pdf() -> object:
     records = get_attendance_records(filters, limit=2000)
     buf = generate_pdf_report(
         records,
-        title="SmartAttend AI - Attendance Report",
+        title="FaceAttend - Attendance Report",
         filters_summary=scope_desc,
     )
     log_audit(
@@ -90,7 +90,7 @@ def export_pdf() -> object:
         target_table="attendance",
         new_value={"rows": len(records), "scope": scope_desc},
     )
-    filename = f"smartattend_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+    filename = f"faceattend_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
     return send_file(
         buf,
         mimetype="application/pdf",

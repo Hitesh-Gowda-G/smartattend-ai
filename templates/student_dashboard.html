@@ -1,14 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Student Dashboard | SmartAttend AI{% endblock %}
+{% block title %}Student Dashboard | FaceAttend{% endblock %}
+{% block body_class %}theme-student{% endblock %}
 
 {% block body %}
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 <div class="app-shell">
   <aside class="app-sidebar" id="appSidebar">
     <div class="sidebar-brand">
-      <div class="brand-icon"><i class="bi bi-person-bounding-box"></i></div>
+      <div class="brand-icon"><img src="{{ url_for('static', filename='img/logo-icon.png') }}" alt="FaceAttend" /></div>
       <div>
-        <div class="fw-bold text-white lh-1">SmartAttend AI</div>
+        <div class="fw-bold text-white lh-1">FaceAttend</div>
         <small class="text-white-50">Student Portal</small>
       </div>
     </div>
@@ -169,7 +170,7 @@
             <div class="sa-card p-4">
               <h6 class="fw-bold mb-2"><i class="bi bi-shield-lock text-primary me-2"></i>Biometric Privacy &amp; Consent</h6>
               <p class="small text-muted">
-                SmartAttend AI stores only encrypted mathematical facial embeddings (never raw sample photos) in MySQL. You can revoke consent and permanently erase your biometric templates at any time.
+                FaceAttend stores only encrypted mathematical facial embeddings (never raw sample photos) in MySQL. You can revoke consent and permanently erase your biometric templates at any time.
               </p>
               <div id="stuBiometricStatus" class="mb-3"></div>
               <button class="btn btn-outline-danger btn-sm" id="revokeBiometricBtn">

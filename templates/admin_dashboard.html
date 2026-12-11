@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Admin Dashboard | SmartAttend AI{% endblock %}
+{% block title %}Admin Dashboard | FaceAttend{% endblock %}
+{% block body_class %}theme-admin{% endblock %}
 
 {% block body %}
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -7,9 +8,9 @@
   <!-- Sidebar -->
   <aside class="app-sidebar" id="appSidebar">
     <div class="sidebar-brand">
-      <div class="brand-icon"><i class="bi bi-person-bounding-box"></i></div>
+      <div class="brand-icon"><img src="{{ url_for('static', filename='img/logo-icon.png') }}" alt="FaceAttend" /></div>
       <div>
-        <div class="fw-bold text-white lh-1">SmartAttend AI</div>
+        <div class="fw-bold text-white lh-1">FaceAttend</div>
         <small class="text-white-50">Admin Console</small>
       </div>
     </div>

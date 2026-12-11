@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Sign In | SmartAttend AI{% endblock %}
+{% block title %}Sign In | FaceAttend{% endblock %}
 
 {% block body %}
 <div class="login-wrapper">
@@ -8,35 +8,37 @@
     <div class="col-lg-5 login-brand-panel d-flex flex-column justify-content-between">
       <div>
         <div class="d-flex align-items-center gap-3 mb-4">
-          <div class="brand-icon"><i class="bi bi-person-bounding-box"></i></div>
+          <div class="login-logo-box">
+            <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="FaceAttend Logo" class="login-logo-img" />
+          </div>
           <div>
-            <h4 class="mb-0 fw-bold">SmartAttend AI</h4>
-            <small class="text-white-50">Intelligent Attendance Platform</small>
+            <h3 class="mb-0 fw-bold">FaceAttend</h3>
+            <small class="text-white-50">Attendance Management System</small>
           </div>
         </div>
-        <h2 class="fw-bold mb-3">Biometric Attendance, Engineered for Integrity.</h2>
+        <h2 class="fw-bold mb-3">Smart Biometric Attendance, Built for Speed &amp; Trust.</h2>
         <p class="text-white-50 mb-4">
-          Real-time multi-face recognition powered by InsightFace embeddings, independent anti-spoofing liveness checks, and role-based analytics.
+          Seamless real-time multi-face recognition with anti-spoofing liveness protection, instant session tracking, and dedicated dashboards for admins, faculty, and students.
         </p>
 
         <div class="d-grid gap-2">
           <div class="login-feature-pill">
             <i class="bi bi-shield-check text-info me-2"></i>
-            Encrypted biometric vectors &amp; zero raw sample retention
+            Encrypted biometric templates &amp; zero raw sample retention
           </div>
           <div class="login-feature-pill">
             <i class="bi bi-eye text-info me-2"></i>
-            Separate texture, glare &amp; temporal liveness verification
+            Independent texture, glare &amp; temporal liveness verification
           </div>
           <div class="login-feature-pill">
             <i class="bi bi-file-earmark-bar-graph text-info me-2"></i>
-            Instant Excel &amp; PDF reporting with full audit trail
+            Instant Excel &amp; PDF reporting with complete audit logs
           </div>
         </div>
       </div>
 
       <div class="pt-4 mt-4 border-top border-white border-opacity-10 small text-white-50">
-        SmartAttend AI &copy; 2026 &bull; Role-Based Portal
+        FaceAttend &copy; 2026 &bull; Secure Attendance Portal
       </div>
     </div>
 
@@ -44,7 +46,7 @@
     <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-center">
       <div class="mb-4">
         <span class="badge bg-primary-subtle text-primary mb-2 px-3 py-2 rounded-pill fw-semibold">
-          Secure Portal Login
+          FaceAttend Secure Portal
         </span>
         <h3 class="fw-bold mb-1">Welcome back</h3>
         <p class="text-muted mb-0">Sign in with your Admin, Faculty, or Student credentials.</p>
